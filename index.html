@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JejakDana – Catat keuangan tanpa login, data tetap di perangkatmu</title>
+<meta name="description" content="JejakDana adalah aplikasi pencatat keuangan offline untuk Android dan Windows. Tanpa login, tanpa internet, data tersimpan di perangkatmu.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0a;--mute:#566059;--line:#e5ebe7;--green:#14a44d;--deep:#0b6b35;--soft:#effaf3}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:#fff;color:var(--ink);font:400 1.0625rem/1.65 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.04;letter-spacing:-.03em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto;position:relative;z-index:1}
+section{padding:100px 0}
+h2{font-size:clamp(2.1rem,5.5vw,3.4rem);font-weight:800;margin-bottom:16px}
+.lead{color:var(--mute);max-width:56ch}
+#bar{position:fixed;inset:0 0 auto;height:3px;background:var(--green);transform:scaleX(0);transform-origin:left;z-index:50}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+nav.sc{border-color:var(--line);box-shadow:0 10px 24px -20px rgba(0,0,0,.5)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:66px}
+.logo{font:800 1.3rem 'Bricolage Grotesque',sans-serif;text-decoration:none;margin-right:auto;letter-spacing:-.03em}
+.logo i{font-style:normal;color:var(--green)}
+nav a.l{position:relative;text-decoration:none;color:var(--mute);font-weight:500;font-size:.95rem;transition:color .2s}
+nav a.l::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+nav a.l:hover{color:var(--ink)}nav a.l:hover::after{transform:scaleX(1)}
+@media(max-width:640px){nav a.l{display:none}}
+
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:600 1rem Figtree,sans-serif;text-decoration:none;cursor:pointer;transition:color .3s,transform .2s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--green);transform:translateY(101%);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:-1}
+.btn:hover{color:var(--ink);transform:translateY(-2px)}
+.btn:hover::before{transform:none}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.gold{background:var(--green);border-color:var(--green);color:var(--ink)}
+.btn.gold::before{background:var(--ink)}
+.btn.gold:hover{color:#fff}
+.btn.sm{padding:9px 20px;font-size:.92rem}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+.hero{padding:80px 0 32px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(#b7e0c5 1.2px,transparent 1.3px) 0 0/26px 26px;-webkit-mask-image:linear-gradient(#000 15%,transparent 85%);mask-image:linear-gradient(#000 15%,transparent 85%)}
+.glow{position:absolute;top:0;left:0;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(20,164,77,.24),transparent 65%);pointer-events:none;transition:transform .3s ease-out}
+.hero h1{font-size:clamp(3rem,10vw,6.6rem);font-weight:800;max-width:12ch}
+.w{display:inline-block;opacity:0;transform:translateY(60px) rotate(5deg);animation:rise .9s calc(var(--i)*.13s + .1s) cubic-bezier(.2,.8,.2,1) forwards}
+.w.g{color:var(--green)}
+@keyframes rise{to{opacity:1;transform:none}}
+.hero p{margin:26px 0 34px;font-size:1.2rem;color:var(--mute);max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.trail{width:100%;height:auto;margin-top:40px;display:block}
+.trail path{fill:none;stroke:#9fd6b2;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14}
+.trail .draw{stroke:var(--green);stroke-width:4;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 3.2s .5s cubic-bezier(.5,0,.2,1) forwards}
+.trail circle{fill:var(--ink);stroke:var(--green);stroke-width:5;opacity:0;animation:pop .5s forwards}
+.trail text{font:700 14px Figtree,sans-serif;fill:var(--ink);opacity:0;animation:pop .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1}}
+
+.marqw{overflow:hidden;padding:28px 0}
+.marq{background:var(--ink);color:#fff;transform:rotate(-1.5deg);margin-inline:-3vw;padding:18px 0;overflow:hidden}
+.track{display:flex;gap:44px;padding-right:44px;width:max-content;animation:slide 30s linear infinite;font:700 1.15rem 'Bricolage Grotesque',sans-serif}
+.marq:hover .track{animation-play-state:paused}
+.track span{display:flex;align-items:center;gap:44px;white-space:nowrap}
+.track span::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--green)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+.intro{display:grid;gap:56px;grid-template-columns:1fr 1.1fr;align-items:start}
+@media(max-width:800px){.intro{grid-template-columns:1fr}}
+.feat{list-style:none;padding:0}
+.feat li{margin-inline:-16px;padding:20px 16px;border-radius:20px;display:grid;grid-template-columns:48px 1fr;gap:16px;transition:background .3s,color .3s,transform .3s}
+.feat li+li{margin-top:4px}
+.feat li:hover{background:var(--ink);color:#fff;transform:translateX(8px)}
+.feat .ic{width:48px;height:48px;border-radius:15px;background:var(--soft);display:grid;place-items:center;font-size:1.3rem;transition:background .3s,transform .4s}
+.feat li:hover .ic{background:var(--green);transform:rotate(-8deg) scale(1.1)}
+.feat b{display:block;font:700 1.12rem 'Bricolage Grotesque',sans-serif}
+.feat span{color:var(--mute);font-size:.97rem;transition:color .3s}
+.feat li:hover span{color:#c9d3ce}
+
+.shots-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:1.2rem;cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.arrows button:hover{background:var(--green);transform:scale(1.08)}
+.rail{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 0 36px;margin-inline:calc(50% - 50vw);padding-inline:max(20px,calc(50vw - 540px));scroll-padding-inline:max(20px,calc(50vw - 540px));scrollbar-width:thin;scrollbar-color:var(--green) transparent;cursor:grab}
+.rail.drag{cursor:grabbing;scroll-snap-type:none}
+.shot{flex:0 0 224px;scroll-snap-align:start;text-align:center}
+.phone{aspect-ratio:9/19;border-radius:34px;border:8px solid var(--ink);background:#fff;overflow:hidden;position:relative;box-shadow:0 30px 50px -28px rgba(11,107,53,.55);transition:transform .15s ease-out,box-shadow .3s}
+.phone:hover{box-shadow:0 36px 60px -26px rgba(20,164,77,.8)}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.phone .ph{position:absolute;inset:0;display:grid;align-content:center;gap:6px;color:var(--deep);font-size:.85rem;padding:16px;background:repeating-linear-gradient(135deg,var(--soft) 0 12px,#fff 12px 24px)}
+.shot p{margin-top:16px;font-weight:600}
+
+.dl{position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:36px;padding:clamp(32px,6vw,68px)}
+.dl::before{content:"";position:absolute;width:440px;height:440px;right:-120px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(20,164,77,.6),transparent 65%);animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(-90px,70px) scale(1.25)}}
+.dl>*{position:relative}
+.dl .lead{color:#c9d3ce}
+.dl-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:34px}
+.dl-card{background:#fff;color:var(--ink);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:6px;text-decoration:none;transition:transform .3s,background .3s,box-shadow .3s}
+.dl-card:hover{transform:translateY(-6px);background:var(--green);box-shadow:0 24px 40px -22px rgba(20,164,77,.9)}
+.dl-card.rec{outline:3px solid var(--green);outline-offset:4px}
+.dl-card b{font:700 1.45rem 'Bricolage Grotesque',sans-serif}
+.dl-card small{color:var(--mute);transition:color .3s}
+.dl-card em{font-style:normal;font-weight:600;color:var(--deep);margin-top:12px;transition:color .3s,letter-spacing .3s}
+.dl-card:hover small,.dl-card:hover em{color:var(--ink)}
+.dl-card:hover em{letter-spacing:.02em}
+.dl-note{margin-top:22px;font-size:.92rem;color:#aeb9b3}
+
+.support{display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border:1px solid #cfeedb;border-radius:32px;padding:clamp(28px,5vw,48px)}
+form{display:grid;gap:14px;max-width:620px;margin-top:28px}
+.row{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 16px;width:100%;transition:border-color .25s,box-shadow .25s}
+textarea{min-height:140px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:#b9d9c6}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 5px rgba(20,164,77,.18)}
+.hp{position:absolute;left:-9999px}
+#status{min-height:1.6em;font-weight:500}
+#status.ok{color:var(--deep)}#status.err{color:#b42318}
+footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px solid var(--line)}
+
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important}}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.stage{position:relative;padding:20px 20px 28px}
+.app{background:#fff;border:2px solid var(--ink);border-radius:28px;box-shadow:12px 12px 0 var(--green);padding-bottom:18px;overflow:hidden;transform:rotate(1.5deg);transition:transform .4s}
+.app:hover{transform:rotate(0)}
+.app-bar{display:flex;gap:6px;align-items:center;padding:12px 16px;border-bottom:2px solid var(--ink);background:var(--soft);font:700 .9rem 'Bricolage Grotesque',sans-serif}
+.app-bar i{width:11px;height:11px;border-radius:50%;background:var(--ink)}.app-bar i:first-child{background:var(--green)}.app-bar span{margin-left:auto}
+.bal{padding:22px 22px 6px}.bal small{color:var(--mute)}
+.bal b{display:block;font:800 2.4rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.acts{display:flex;gap:10px;padding:10px 22px}
+.acts button{flex:1;padding:11px;border-radius:14px;border:2px solid var(--ink);background:#fff;font:600 .95rem Figtree,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.acts button[data-t=in]:hover{background:var(--green)}.acts button[data-t=out]:hover{background:var(--ink);color:#fff}
+.acts button:active{transform:scale(.95)}
+.tx{list-style:none;padding:6px 22px 0;display:grid;gap:8px;align-content:start;min-height:240px}
+.tx li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft);animation:slin .45s cubic-bezier(.2,.8,.2,1)}
+.tx li>span{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center}
+.tx b{display:block;font-size:.95rem;line-height:1.25}.tx small{color:var(--mute)}
+.tx em{font-style:normal;font-weight:700}.tx em.in{color:var(--deep)}
+@keyframes slin{from{opacity:0;transform:translateY(-16px) scale(.96)}}
+.hint{padding:12px 22px 0;font-size:.82rem;color:var(--mute)}
+.chip{position:absolute;background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:.85rem;z-index:2;animation:bob 4s ease-in-out infinite alternate}
+.chip.a{top:0;left:-4px}.chip.b{bottom:48px;right:-8px;background:var(--green);color:var(--ink);animation-delay:-2s}
+@keyframes bob{to{transform:translateY(-12px)}}
+
+.demo{border:2px solid var(--ink);border-radius:28px;overflow:hidden;background:#fff}
+.tabs{display:flex;border-bottom:2px solid var(--ink)}
+.tabs button{flex:1;padding:14px 8px;border:0;background:#fff;font:600 .95rem Figtree,sans-serif;cursor:pointer;transition:background .25s}
+.tabs button+button{border-left:2px solid var(--ink)}
+.tabs button:hover{background:var(--soft)}.tabs button.on{background:var(--ink);color:#fff}
+.pn{display:none;padding:26px}.pn.on{display:block;animation:slin .4s}
+.it{margin-bottom:20px}.it:last-child{margin-bottom:0}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:.95rem;margin-bottom:8px}
+.meta small{color:var(--mute);font-weight:400}
+.bar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid #cfeedb}
+.bar span{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.pn.on .bar span{width:var(--w)}
+.bar.hot span{background:var(--ink)}
+.big{font:800 2rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.pn .btn{margin-top:18px}
+.chk{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer}
+.chk:last-child{border:0}
+.chk small{margin-left:auto;color:var(--mute);font-weight:400}
+.chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;padding:0;flex:none;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;transition:background .2s}
+.chk input:checked{background:var(--green)}
+.chk input:checked::after{content:"✓";font-weight:800;font-size:.85rem}
+.chk input:checked~span{text-decoration:line-through;color:var(--mute)}
+.cap{padding:0 26px 24px;color:var(--mute)}
+
+.priv{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:32px}
+.pcard{border:2px solid var(--ink);border-radius:24px;padding:28px;transition:background .3s,transform .3s,box-shadow .3s}
+.pcard:hover{background:var(--green);transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--ink)}
+.pcard i{font-style:normal;font-size:1.8rem;display:block;margin-bottom:12px}
+.pcard b{font:700 1.25rem 'Bricolage Grotesque',sans-serif}
+.pcard span{display:block;color:var(--mute);margin-top:6px;transition:color .3s}
+.pcard:hover span{color:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{border-radius:10px;transition:transform .4s}
+.logo:hover img{transform:rotate(-12deg) scale(1.08)}
+.app-bar span{display:flex;align-items:center;gap:6px}
+.app-bar img{border-radius:5px}
+.foot{display:flex;align-items:center;gap:12px}
+.foot img{border-radius:8px}
+.os{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--green);display:grid;place-items:center;margin-bottom:12px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.dl-card:hover .os{transform:rotate(-8deg) scale(1.1)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="img/logo.png" alt="" width="34" height="34"><span>Jejak<i>Dana</i></span></a>
+  <a class="l" href="#tentang">Tentang</a><a class="l" href="#tampilan">Tampilan</a><a class="l" href="#privasi">Privasi</a><a class="l" href="#unduh">Unduh</a><a class="l" href="#saran">Saran</a>
+  <a class="btn sm" href="#unduh">Unduh</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap hero-grid">
+  <div>
+    <h1>Setiap rupiah punya jejak.</h1>
+    <p>Catat pemasukan, pengeluaran, tabungan, tagihan, dan utang tanpa login. Semua data tersimpan di perangkatmu sendiri.</p>
+    <div class="cta"><a class="btn" href="#unduh">Unduh JejakDana</a><a class="btn ghost" href="#tampilan">Lihat tampilannya</a></div>
+  </div>
+  <div class="stage">
+    <span class="chip a">Tanpa login</span><span class="chip b">100% offline</span>
+    <div class="app">
+      <div class="app-bar"><i></i><i></i><i></i><span><img src="img/logo.png" alt="" width="18" height="18">JejakDana</span></div>
+      <div class="bal"><small>Saldo</small><b id="saldo" data-v="2450000">Rp2.450.000</b></div>
+      <div class="acts"><button data-t="in">+ Pemasukan</button><button data-t="out">− Pengeluaran</button></div>
+      <ul class="tx" id="tx">
+        <li><span>🍜</span><div><b>Makan siang</b><small>Hari ini</small></div><em class="out">−Rp25.000</em></li>
+        <li><span>💼</span><div><b>Gaji freelance</b><small>Kemarin</small></div><em class="in">+Rp800.000</em></li>
+        <li><span>☕</span><div><b>Kopi</b><small>Kemarin</small></div><em class="out">−Rp18.000</em></li>
+      </ul>
+      <p class="hint">Coba tekan tombolnya. Ini hanya demo, tidak ada data yang disimpan.</p>
+    </div>
+  </div>
+</div></header>
+<div class="marqw" aria-hidden="true"><div class="marq"><div class="track"><span>Tanpa login</span><span>100% offline</span><span>Anggaran</span><span>Tabungan</span><span>Tagihan</span><span>Utang</span><span>Android</span><span>Windows</span></div></div></div>
+
+<section id="tentang"><div class="wrap intro">
+  <div>
+    <h2>Kenalan dengan JejakDana</h2>
+    <p class="lead">JejakDana adalah aplikasi pencatat keuangan pribadi yang berjalan sepenuhnya offline. Kamu tidak perlu membuat akun atau menyambungkan internet, jadi catatan keuanganmu tidak pernah keluar dari perangkatmu.</p>
+  </div>
+  <div class="demo">
+    <div class="tabs" role="tablist"><button class="on" data-p="p1">Anggaran</button><button data-p="p2">Tabungan</button><button data-p="p3">Tagihan dan utang</button></div>
+    <div class="pn on" id="p1">
+      <div class="it"><div class="meta"><span>Makan</span><small>Rp700.000 dari Rp1.000.000</small></div><div class="bar"><span style="--w:70%"></span></div></div>
+      <div class="it"><div class="meta"><span>Transport</span><small>Rp200.000 dari Rp500.000</small></div><div class="bar"><span style="--w:40%"></span></div></div>
+      <div class="it"><div class="meta"><span>Hiburan</span><small>Rp270.000 dari Rp300.000</small></div><div class="bar hot"><span style="--w:90%"></span></div></div>
+    </div>
+    <div class="pn" id="p2">
+      <div class="meta"><span>Laptop baru</span><small>Target Rp5.000.000</small></div>
+      <div class="big" id="sv">Rp1.200.000</div>
+      <div class="bar" style="margin-top:10px"><span id="svbar" style="--w:24%"></span></div>
+      <button class="btn" id="svbtn" type="button">Setor Rp100.000</button>
+    </div>
+    <div class="pn" id="p3">
+      <label class="chk"><input type="checkbox"><span>Listrik</span><small>Jatuh tempo 20 Des</small></label>
+      <label class="chk"><input type="checkbox"><span>Internet</span><small>Jatuh tempo 25 Des</small></label>
+      <label class="chk"><input type="checkbox" checked><span>Utang ke Andi</span><small>Lunas</small></label>
+    </div>
+    <p class="cap" id="cap">Atur batas belanja per kategori dan lihat sisanya sekilas.</p>
+  </div>
+</div></section>
+
+<section id="tampilan"><div class="wrap">
+  <div class="shots-head">
+    <div><h2>Tampilan aplikasi</h2><p class="lead">Geser atau seret untuk melihat halaman-halamannya.</p></div>
+    <div class="arrows"><button id="prev" aria-label="Sebelumnya">←</button><button id="next" aria-label="Berikutnya">→</button></div>
+  </div>
+</div>
+<div class="rail" id="rail" tabindex="0" aria-label="Tangkapan layar aplikasi">
+  <figure class="shot"><div class="phone"><img src="img/beranda.jpg" alt="Halaman beranda JejakDana dengan pengingat dan menu" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Beranda</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/grafik.jpg" alt="Halaman grafik berisi ringkasan keuangan bulanan" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Grafik</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/tambah.jpg" alt="Formulir tambah transaksi dengan pilihan kategori" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Tambah transaksi</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/riwayat.jpg" alt="Halaman riwayat arus kas harian" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Riwayat</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/catatan.jpg" alt="Halaman catatan rencana belanja" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Catatan</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/budget.jpg" alt="Halaman anggaran per kategori" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Budget</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/dana-darurat.jpg" alt="Halaman dana darurat dan pembagian gaji" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Dana darurat</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/tabungan.jpg" alt="Halaman target tabungan" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Tabungan</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/tagihan.jpg" alt="Halaman tagihan bulanan" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Tagihan</p></figure>
+  <figure class="shot"><div class="phone"><img src="img/utang.jpg" alt="Halaman utang dan piutang" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Utang dan piutang</p></figure>
+</div></section>
+
+<section id="privasi" style="padding-top:0"><div class="wrap">
+  <h2>Milikmu, hanya milikmu.</h2>
+  <p class="lead">JejakDana dibuat supaya catatan keuanganmu tetap pribadi.</p>
+  <div class="priv">
+    <div class="pcard"><i>📱</i><b>Di perangkatmu</b><span>Catatan tersimpan lokal di HP atau PC, bukan di server.</span></div>
+    <div class="pcard"><i>👤</i><b>Tanpa akun</b><span>Tidak perlu daftar atau login. Langsung pakai.</span></div>
+    <div class="pcard"><i>✈️</i><b>Tanpa internet</b><span>Aplikasi berjalan offline, jadi tidak ada data yang dikirim ke mana pun.</span></div>
+  </div>
+</div></section>
+
+<section id="unduh"><div class="wrap"><div class="dl">
+  <h2>Unduh JejakDana</h2>
+  <p class="lead">Gratis dan tanpa akun. Pilih versi sesuai perangkatmu.</p>
+  <div class="dl-grid">
+    <a class="dl-card" id="dl-android" href="#" data-os="android"><span class="os"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M6 8h12v10a1 1 0 0 1-1 1h-1v3.5a1.5 1.5 0 0 1-3 0V19h-2v3.5a1.5 1.5 0 0 1-3 0V19H7a1 1 0 0 1-1-1V8z"/><path d="M3.5 8A1.5 1.5 0 0 0 2 9.5v6a1.5 1.5 0 0 0 3 0v-6A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v6a1.5 1.5 0 0 0 3 0v-6A1.5 1.5 0 0 0 20.5 8z"/><path d="M6.2 7a5.8 5.8 0 0 1 11.6 0z"/><path d="M8 2.6l1.4 2.2M16 2.6l-1.4 2.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="9.3" cy="5" r=".8" fill="#0a0a0a"/><circle cx="14.7" cy="5" r=".8" fill="#0a0a0a"/></svg></span><b>Android</b><small>File APK · <span class="ver">v1.0.1</span></small><em>Unduh untuk Android</em></a>
+    <a class="dl-card" id="dl-windows" href="#" data-os="windows"><span class="os"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M3 5.2l7.6-1v7.3H3zM11.6 4.1L21 2.8v8.7h-9.4zM3 12.5h7.6v7.3L3 18.8zM11.6 12.5H21v8.7l-9.4-1.3z"/></svg></span><b>Windows</b><small>Installer · <span class="ver">v1.0.1</span></small><em>Unduh untuk Windows</em></a>
+  </div>
+  <p class="dl-note">Di Android, izinkan “instal dari sumber tidak dikenal” saat diminta, karena aplikasi ini dibagikan lewat web resmi, bukan Play Store.</p>
+</div></div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="support">
+    <div><h2 style="font-size:clamp(1.6rem,4vw,2.2rem)">Dukung pengembangannya</h2><p class="lead">JejakDana dikembangkan secara mandiri. Donasi darimu membantu aplikasi ini terus diperbarui.</p></div>
+    <a class="btn gold" id="donate" href="#" target="_blank" rel="noopener">Jadi supporter</a>
+  </div>
+</div></section>
+
+<section id="saran" style="padding-top:72px"><div class="wrap">
+  <h2>Kritik dan saran</h2>
+  <p class="lead">Ada yang kurang pas atau ide fitur baru? Tulis di sini, pesanmu langsung sampai ke developer.</p>
+  <form id="fb" novalidate>
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="row">
+      <label>Nama (opsional)<input name="nama" autocomplete="name"></label>
+      <label>Email (opsional)<input name="email" type="email" autocomplete="email" placeholder="agar bisa dibalas"></label>
+    </div>
+    <label>Jenis pesan<select name="jenis"><option>Saran</option><option>Kritik</option><option>Laporan masalah</option></select></label>
+    <label>Pesanmu<textarea name="pesan" required placeholder="Tulis kritik atau sarannya di sini"></textarea></label>
+    <div><button class="btn" id="send" type="submit">Kirim pesan</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+</div></section>
+
+<footer><div class="wrap foot"><img src="img/logo.png" alt="" width="28" height="28"><span>© <span id="yr"></span> JejakDana. Dibuat oleh Adam Maulana, Bani.</span></div></footer>
+
+<script>
+/* ====== UBAH BAGIAN INI ====== */
+const CONFIG = {
+  email: "adam.amma1515@gmail.com",                      // tujuan kritik & saran
+  donateUrl: "https://yapp.ink/adammaulana",     // link platform donasi
+  androidUrl: "downloads/jejakdana-1.0.1.apk",        // file APK
+  windowsUrl: "downloads/jejakdana-1.0.1-setup.zip",  // file installer Windows
+  version: "v1.0.1"
+};
+/* ============================= */
+const $ = s => document.querySelector(s);
+
+// link & versi
+$('#dl-android').href = CONFIG.androidUrl;
+$('#dl-windows').href = CONFIG.windowsUrl;
+$('#donate').href = CONFIG.donateUrl;
+document.querySelectorAll('.ver').forEach(e => e.textContent = CONFIG.version);
+$('#yr').textContent = new Date().getFullYear();
+
+// tandai unduhan sesuai perangkat
+const ua = navigator.userAgent;
+const os = /android/i.test(ua) ? 'android' : /windows/i.test(ua) ? 'windows' : null;
+if (os) {
+  const c = $('[data-os=' + os + ']');
+  c.classList.add('rec');
+  c.querySelector('em').textContent += ' (cocok untuk perangkatmu)';
+}
+
+
+// carousel: tombol + seret mouse
+const rail = $('#rail'), step = () => rail.querySelector('.shot').offsetWidth + 24;
+$('#prev').onclick = () => rail.scrollBy({ left: -step(), behavior: 'smooth' });
+$('#next').onclick = () => rail.scrollBy({ left: step(), behavior: 'smooth' });
+let down = false, sx = 0, sl = 0;
+rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; sx = e.pageX; sl = rail.scrollLeft; rail.classList.add('drag'); });
+addEventListener('pointerup', () => { down = false; rail.classList.remove('drag'); });
+addEventListener('pointermove', e => { if (down) rail.scrollLeft = sl - (e.pageX - sx); });
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+
+// kritik & saran -> Gmail (lewat FormSubmit)
+$('#fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, st = $('#status'), btn = $('#send');
+  if (!f.pesan.value.trim()) { st.className = 'err'; st.textContent = 'Pesan belum diisi. Tulis kritik atau sarannya dulu.'; f.pesan.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Mengirim...'; st.className = ''; st.textContent = '';
+  const data = new FormData(f);
+  data.append('_subject', 'JejakDana: ' + f.jenis.value + ' baru');
+  data.append('_template', 'table');
+  data.append('_captcha', 'false');
+  if (f.email.value) data.append('_replyto', f.email.value);
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + CONFIG.email, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+    if (!r.ok) throw new Error();
+    f.reset(); st.className = 'ok'; st.textContent = 'Terkirim. Terima kasih atas masukannya.';
+  } catch (_) {
+    st.className = 'err'; st.textContent = 'Pesan gagal terkirim. Periksa koneksi internetmu lalu coba kirim lagi.';
+  }
+  btn.disabled = false; btn.textContent = 'Kirim pesan';
+});
+
+// ===== animasi & interaksi =====
+const hero = $('.hero'), h1 = $('.hero h1');
+const words = h1.textContent.trim().split(' ');
+h1.innerHTML = words.map((w, i) => `<span class="w${i >= words.length - 2 ? ' g' : ''}" style="--i:${i}">${w}</span>`).join(' ');
+
+// cahaya hijau mengikuti kursor di hero
+const glow = document.createElement('div'); glow.className = 'glow';
+glow.style.transform = 'translate(62vw,-120px)'; hero.prepend(glow);
+hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); glow.style.transform = `translate(${e.clientX - r.left - 260}px,${e.clientY - r.top - 260}px)`; });
+
+// teks berjalan tanpa putus
+const track = $('.track'); track.innerHTML += track.innerHTML;
+
+// muncul saat di-scroll
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  setTimeout(() => { e.target.classList.remove('rv', 'in'); e.target.style.transitionDelay = ''; }, 1200);
+}), { threshold: .15 });
+document.querySelectorAll('section h2,section .lead,.demo,.pcard,.shot,.dl,.support,#fb').forEach(el => {
+  el.classList.add('rv');
+  el.style.transitionDelay = (Array.from(el.parentNode.children).indexOf(el) % 5) * 90 + 'ms';
+  io.observe(el);
+});
+
+// layar HP miring mengikuti mouse
+document.querySelectorAll('.phone').forEach(p => {
+  p.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || down) return;
+    const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    p.style.transform = `perspective(700px) rotateY(${x * 16}deg) rotateX(${-y * 16}deg) translateY(-8px)`;
+  });
+  p.addEventListener('pointerleave', () => p.style.transform = '');
+});
+
+// progres scroll + bayangan navigasi
+const bar = document.createElement('div'); bar.id = 'bar'; document.body.prepend(bar);
+addEventListener('scroll', () => {
+  const m = document.documentElement;
+  bar.style.transform = `scaleX(${scrollY / (m.scrollHeight - innerHeight)})`;
+  $('nav').classList.toggle('sc', scrollY > 10);
+}, { passive: true });
+
+// ===== demo hidup di hero =====
+const rp = n => 'Rp' + Math.abs(n).toLocaleString('id-ID');
+let saldo = 2450000; const sEl = $('#saldo');
+function count(to) {
+  const from = +sEl.dataset.v, t0 = performance.now();
+  const tick = t => {
+    const k = Math.min((t - t0) / 600, 1), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    sEl.textContent = (v < 0 ? '-' : '') + rp(v);
+    if (k < 1) requestAnimationFrame(tick); else sEl.dataset.v = to;
+  };
+  requestAnimationFrame(tick);
+}
+const pool = {
+  in: [['💼', 'Gaji freelance', 800000], ['🎁', 'Uang saku', 500000], ['🛍️', 'Jual barang bekas', 150000]],
+  out: [['☕', 'Kopi', 18000], ['⛽', 'Bensin', 30000], ['🍜', 'Makan siang', 25000], ['📱', 'Pulsa', 50000]]
+};
+document.querySelectorAll('.acts button').forEach(b => b.onclick = () => {
+  const t = b.dataset.t, p = pool[t][Math.floor(Math.random() * pool[t].length)];
+  const li = document.createElement('li');
+  li.innerHTML = `<span>${p[0]}</span><div><b>${p[1]}</b><small>Baru saja</small></div><em class="${t}">${t === 'in' ? '+' : '−'}${rp(p[2])}</em>`;
+  const tx = $('#tx'); tx.prepend(li);
+  if (tx.children.length > 4) tx.lastElementChild.remove();
+  saldo += t === 'in' ? p[2] : -p[2]; count(saldo);
+});
+
+// ===== demo fitur bertab =====
+const caps = { p1: 'Atur batas belanja per kategori dan lihat sisanya sekilas.', p2: 'Tetapkan target dan pantau progres tabunganmu.', p3: 'Centang yang sudah lunas, supaya tidak ada yang terlewat.' };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button,.pn').forEach(e => e.classList.remove('on'));
+  b.classList.add('on'); $('#' + b.dataset.p).classList.add('on'); $('#cap').textContent = caps[b.dataset.p];
+});
+let sv = 1200000;
+$('#svbtn').onclick = e => {
+  sv = Math.min(sv + 100000, 5000000);
+  $('#sv').textContent = rp(sv); $('#svbar').style.setProperty('--w', sv / 50000 + '%');
+  if (sv >= 5000000) { e.target.textContent = 'Target tercapai 🎉'; e.target.disabled = true; }
+};
+</script>
+</body>
+</html>
