@@ -192,6 +192,17 @@ footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px sol
 .foot img{border-radius:8px}
 .os{width:56px;height:56px;border-radius:16px;background:var(--ink);color:var(--green);display:grid;place-items:center;margin-bottom:12px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .dl-card:hover .os{transform:rotate(-8deg) scale(1.1)}
+.seg{display:inline-flex;margin-top:18px;border:2px solid var(--ink);border-radius:999px;padding:4px;gap:4px;background:#fff}
+.seg button{border:0;background:transparent;padding:9px 22px;border-radius:999px;font:600 .95rem Figtree,sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:not(.on):hover{background:var(--soft)}
+.win{position:relative;max-width:1000px;margin:8px auto 0;aspect-ratio:16/9;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;box-shadow:14px 14px 0 var(--green)}
+.win img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;animation:winin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes winin{from{opacity:0;transform:scale(1.03) translateY(10px)}}
+.wshot{flex:0 0 min(780px,86vw)}
+.wshot .win{margin:0;max-width:none;box-shadow:10px 10px 0 var(--green);transition:transform .3s}
+.wshot:hover .win{transform:translateY(-6px)}
+.wshot img{animation:none}
 </style>
 </head>
 <body>
@@ -254,7 +265,8 @@ footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px sol
 
 <section id="tampilan"><div class="wrap">
   <div class="shots-head">
-    <div><h2>Tampilan aplikasi</h2><p class="lead">Geser atau seret untuk melihat halaman-halamannya.</p></div>
+    <div><h2>Tampilan aplikasi</h2><p class="lead">Pilih perangkat, lalu geser atau seret untuk melihat halaman-halamannya.</p>
+    <div class="seg" role="tablist" aria-label="Pilih perangkat"><button type="button" class="on" data-m="mobile">Mobile</button><button type="button" data-m="win">Windows</button></div></div>
     <div class="arrows"><button id="prev" aria-label="Sebelumnya">←</button><button id="next" aria-label="Berikutnya">→</button></div>
   </div>
 </div>
@@ -269,6 +281,19 @@ footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px sol
   <figure class="shot"><div class="phone"><img src="img/tabungan.jpg" alt="Halaman target tabungan" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Tabungan</p></figure>
   <figure class="shot"><div class="phone"><img src="img/tagihan.jpg" alt="Halaman tagihan bulanan" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Tagihan</p></figure>
   <figure class="shot"><div class="phone"><img src="img/utang.jpg" alt="Halaman utang dan piutang" width="540" height="1124" loading="lazy" decoding="async" draggable="false"></div><p>Utang dan piutang</p></figure>
+</div>
+<div class="rail" id="railw" tabindex="0" aria-label="Tangkapan layar aplikasi Windows" style="display:none">
+  <figure class="shot wshot"><div class="win"><img src="img/win-beranda.jpg" alt="Beranda aplikasi JejakDana di Windows dengan pengingat dan menu" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Beranda</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-grafik.jpg" alt="Halaman grafik ringkasan keuangan bulanan di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Grafik</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-tambah.jpg" alt="Formulir tambah transaksi di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Tambah transaksi</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-riwayat.jpg" alt="Halaman riwayat arus kas di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Riwayat</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-catatan.jpg" alt="Halaman catatan rencana belanja di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Catatan</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-budget.jpg" alt="Halaman anggaran per kategori di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Budget</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-dana-darurat.jpg" alt="Halaman dana darurat dan pembagian gaji di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Dana darurat</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-tabungan.jpg" alt="Halaman target tabungan di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Tabungan</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-tagihan.jpg" alt="Halaman tagihan bulanan di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Tagihan</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-utang.jpg" alt="Halaman utang dan piutang di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Utang dan piutang</p></figure>
+  <figure class="shot wshot"><div class="win"><img src="img/win-profil.jpg" alt="Halaman profil, ekspor laporan, serta backup dan restore di Windows" width="1280" height="720" loading="lazy" decoding="async" draggable="false"></div><p>Profil dan backup</p></figure>
 </div></section>
 
 <section id="privasi" style="padding-top:0"><div class="wrap">
@@ -302,7 +327,7 @@ footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px sol
   <h2>Kritik dan saran</h2>
   <p class="lead">Ada yang kurang pas atau ide fitur baru? Tulis di sini, pesanmu langsung sampai ke developer.</p>
   <form id="fb" novalidate>
-    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="row">
       <label>Nama (opsional)<input name="nama" autocomplete="name"></label>
       <label>Email (opsional)<input name="email" type="email" autocomplete="email" placeholder="agar bisa dibalas"></label>
@@ -314,15 +339,15 @@ footer{padding:40px 0 56px;color:var(--mute);font-size:.92rem;border-top:1px sol
   </form>
 </div></section>
 
-<footer><div class="wrap foot"><img src="img/logo.png" alt="" width="28" height="28"><span>© <span id="yr"></span> JejakDana. Dibuat oleh Adam Maulana, Bani.</span></div></footer>
+<footer><div class="wrap foot"><img src="img/logo.png" alt="" width="28" height="28"><span>© <span id="yr"></span> JejakDana. Dibuat oleh Adam Maulana, Pontianak.</span></div></footer>
 
 <script>
 /* ====== UBAH BAGIAN INI ====== */
 const CONFIG = {
-  email: "adam.amma1515@gmail.com",                      // tujuan kritik & saran
+  formspreeUrl: "https://formspree.io/f/xvkraogw", // endpoint Formspree (pesan masuk ke Gmail)
   donateUrl: "https://yapp.ink/adammaulana",     // link platform donasi
   androidUrl: "downloads/jejakdana-1.0.1.apk",        // file APK
-  windowsUrl: "downloads/JejakDana-1.0.1-Windows.zip",  // file installer Windows
+  windowsUrl: "downloads/jejakdana-1.0.1-setup.exe",  // file installer Windows
   version: "v1.0.1"
 };
 /* ============================= */
@@ -363,15 +388,13 @@ $('#fb').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Mengirim...'; st.className = ''; st.textContent = '';
   const data = new FormData(f);
   data.append('_subject', 'JejakDana: ' + f.jenis.value + ' baru');
-  data.append('_template', 'table');
-  data.append('_captcha', 'false');
-  if (f.email.value) data.append('_replyto', f.email.value);
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + CONFIG.email, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
-    if (!r.ok) throw new Error();
+    const r = await fetch(CONFIG.formspreeUrl, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.errors || []).map(x => x.message).join(' '));
     f.reset(); st.className = 'ok'; st.textContent = 'Terkirim. Terima kasih atas masukannya.';
-  } catch (_) {
-    st.className = 'err'; st.textContent = 'Pesan gagal terkirim. Periksa koneksi internetmu lalu coba kirim lagi.';
+  } catch (err) {
+    st.className = 'err'; st.textContent = err.message || 'Pesan gagal terkirim. Periksa koneksi internetmu lalu coba kirim lagi.';
   }
   btn.disabled = false; btn.textContent = 'Kirim pesan';
 });
@@ -456,6 +479,25 @@ $('#svbtn').onclick = e => {
   $('#sv').textContent = rp(sv); $('#svbar').style.setProperty('--w', sv / 50000 + '%');
   if (sv >= 5000000) { e.target.textContent = 'Target tercapai 🎉'; e.target.disabled = true; }
 };
+
+// ===== pilihan Mobile / Windows =====
+const railW = $('#railw'); let mode = 'mobile';
+const cur = () => mode === 'win' ? railW : rail;
+const stepOf = r => r.querySelector('.shot').offsetWidth + 24;
+let dw = false, wx = 0, wl = 0;
+railW.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dw = true; wx = e.pageX; wl = railW.scrollLeft; railW.classList.add('drag'); });
+addEventListener('pointerup', () => { dw = false; railW.classList.remove('drag'); });
+addEventListener('pointermove', e => { if (dw) railW.scrollLeft = wl - (e.pageX - wx); });
+railW.addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+$('#prev').onclick = () => cur().scrollBy({ left: -stepOf(cur()), behavior: 'smooth' });
+$('#next').onclick = () => cur().scrollBy({ left: stepOf(cur()), behavior: 'smooth' });
+document.querySelectorAll('.seg button').forEach(btn => btn.onclick = () => {
+  mode = btn.dataset.m;
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === btn));
+  rail.style.display = mode === 'win' ? 'none' : '';
+  railW.style.display = mode === 'win' ? '' : 'none';
+  cur().scrollLeft = 0;
+});
 </script>
 </body>
 </html>
